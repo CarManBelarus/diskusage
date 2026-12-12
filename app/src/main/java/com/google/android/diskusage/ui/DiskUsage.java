@@ -77,6 +77,11 @@ import java.util.Locale;
 
 import splitties.toast.ToastKt;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.lifecycle.LifecycleOwnerKt;
+import com.google.android.diskusage.utils.JsonExporter;
+
 public class DiskUsage extends LoadableActivity {
 
   // FIXME: wrap to direct requests to rendering thread
@@ -92,6 +97,38 @@ public class DiskUsage extends LoadableActivity {
   String key;
 
   private String pathToDelete;
+
+private final ActivityResultLauncher<String> exportJsonLauncher =
+      registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
+        if (uri != null && fileSystemState != null && fileSystemState.masterRoot != null) {
+          final FileSystemSuperRoot masterRoot = fileSystemState.masterRoot;
+          final FileSystemEntry selected = menu.getSelectedEntity();
+          JsonExporter.exportAsync(
+              this,
+              uri,
+              masterRoot,
+              selected,
+              LifecycleOwnerKt.getLifecycleScope(this),
+              success -> {
+                if (success) {
+                  ToastKt.toast(getString(R.string.export_json_success, uri.getLastPathSegment()));
+                } else {
+                  ToastKt.toast(R.string.export_json_error);
+                }
+                return kotlin.Unit.INSTANCE;
+              }
+          );
+        }
+      });
+
+  public void requestExportJson() {
+    String defaultFileName = "diskusage_export.json";
+    if (menu.getSelectedEntity() != null && menu.getSelectedEntity().name != null) {
+      defaultFileName = "diskusage_" + menu.getSelectedEntity().name.replaceAll("[^a-zA-Z0-9.-]", "_") + ".json";
+    }
+    exportJsonLauncher.launch(defaultFileName);
+  }
+
 
   public DiskUsageMenu menu = new DiskUsageMenu(this);
   RendererManager rendererManager = new RendererManager(this);
