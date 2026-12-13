@@ -100,4 +100,6 @@
     <string name="action_export_json">Экспартаваць у JSON</string>
     <string name="export_json_success">Экспартавана ў %s</string>
     <string name="export_json_error">Памылка экспарту</string>
+    <string name="dialog_usage_access_optional_desc">Каб паказваць дакладныя памеры даных і кэшу ўсталяваных праграм, DiskUsage NG патрэбны дазвол «Доступ да даных пра выкарыстанне».\n\nБез яго будуць бачныя толькі памеры APK, а даныя праграм трапяць у «Сістэмныя даныя».</string>
+    <string name="button_skip">Прапусціць</string>
 </resources>
