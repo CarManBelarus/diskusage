@@ -2,6 +2,7 @@ package com.google.android.diskusage.utils
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.util.JsonWriter
 import com.google.android.diskusage.filesystem.entity.FileSystemEntry
 import com.google.android.diskusage.filesystem.entity.FileSystemEntrySmall
@@ -14,36 +15,34 @@ import timber.log.Timber
 import java.io.BufferedWriter
 import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
-import android.provider.OpenableColumns
 
 object JsonExporter {
 
     @JvmStatic
-    
     fun getDisplayName(context: Context, uri: Uri): String {
-            try {
-                context.contentResolver.query(
-                    uri,
-                    arrayOf(OpenableColumns.DISPLAY_NAME),
-                    null,
-                    null,
-                    null
-                )?.use { cursor ->
-                    if (cursor.moveToFirst()) {
-                        val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                        if (idx >= 0) {
-                            val name = cursor.getString(idx)
-                            if (!name.isNullOrBlank()) return name
-                        }
+        try {
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (idx >= 0) {
+                        val name = cursor.getString(idx)
+                        if (!name.isNullOrBlank()) return name
                     }
                 }
-            } catch (e: Exception) {
-                Timber.w(e, "Could not query display name for %s", uri)
             }
-            return uri.lastPathSegment ?: "JSON"
+        } catch (e: Exception) {
+            Timber.w(e, "Could not query display name for %s", uri)
+        }
+        return uri.lastPathSegment ?: "JSON"
     }
-    
-    
+
+    @JvmStatic
     fun exportAsync(
         context: Context,
         uri: Uri,
