@@ -98,11 +98,15 @@ public class DiskUsage extends LoadableActivity {
 
   private String pathToDelete;
 
+
+  public DiskUsageMenu menu = new DiskUsageMenu(this);
+  RendererManager rendererManager = new RendererManager(this);
+
 private final ActivityResultLauncher<String> exportJsonLauncher =
       registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
         if (uri != null && fileSystemState != null && fileSystemState.masterRoot != null) {
           final FileSystemSuperRoot masterRoot = fileSystemState.masterRoot;
-          final FileSystemEntry selected = menu.getSelectedEntity();
+          final FileSystemEntry selected = (menu != null) ? menu.getSelectedEntity() : null;
           JsonExporter.exportAsync(
               this,
               uri,
@@ -123,15 +127,13 @@ private final ActivityResultLauncher<String> exportJsonLauncher =
 
   public void requestExportJson() {
     String defaultFileName = "diskusage_export.json";
-    if (menu.getSelectedEntity() != null && menu.getSelectedEntity().name != null) {
+    if (menu != null && menu.getSelectedEntity() != null && menu.getSelectedEntity().name != null) {
       defaultFileName = "diskusage_" + menu.getSelectedEntity().name.replaceAll("[^a-zA-Z0-9.-]", "_") + ".json";
     }
     exportJsonLauncher.launch(defaultFileName);
   }
 
 
-  public DiskUsageMenu menu = new DiskUsageMenu(this);
-  RendererManager rendererManager = new RendererManager(this);
 
   @Override
   protected void onCreate(Bundle icicle) {
