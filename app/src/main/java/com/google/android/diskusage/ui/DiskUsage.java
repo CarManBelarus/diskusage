@@ -102,7 +102,7 @@ public class DiskUsage extends LoadableActivity {
   public DiskUsageMenu menu = new DiskUsageMenu(this);
   RendererManager rendererManager = new RendererManager(this);
 
-private final ActivityResultLauncher<String> exportJsonLauncher =
+  private final ActivityResultLauncher<String> exportJsonLauncher =
       registerForActivityResult(new ActivityResultContracts.CreateDocument("application/json"), uri -> {
         if (uri != null && fileSystemState != null && fileSystemState.masterRoot != null) {
           final FileSystemSuperRoot masterRoot = fileSystemState.masterRoot;
@@ -115,7 +115,7 @@ private final ActivityResultLauncher<String> exportJsonLauncher =
               LifecycleOwnerKt.getLifecycleScope(this),
               success -> {
                 if (success) {
-                  ToastKt.toast(getString(R.string.export_json_success, uri.getLastPathSegment()));
+                  ToastKt.toast(getString(R.string.export_json_success, JsonExporter.getDisplayName(this, uri)));
                 } else {
                   ToastKt.toast(R.string.export_json_error);
                 }
@@ -128,7 +128,10 @@ private final ActivityResultLauncher<String> exportJsonLauncher =
   public void requestExportJson() {
     String defaultFileName = "diskusage_export.json";
     if (menu != null && menu.getSelectedEntity() != null && menu.getSelectedEntity().name != null) {
-      defaultFileName = "diskusage_" + menu.getSelectedEntity().name.replaceAll("[^a-zA-Z0-9.-]", "_") + ".json";
+      String sanitized = menu.getSelectedEntity().name
+          .trim()
+          .replaceAll("[^\\p{L}\\p{N}._-]+", "_");
+      defaultFileName = "diskusage_" + (sanitized.isEmpty() ? "export" : sanitized) + ".json";
     }
     exportJsonLauncher.launch(defaultFileName);
   }
