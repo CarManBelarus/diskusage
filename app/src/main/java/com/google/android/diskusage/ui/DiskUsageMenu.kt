@@ -34,7 +34,7 @@ class DiskUsageMenu(val diskusage: DiskUsage) {
     private var searchPattern: String? = null
     private val searchManager by lazy { SearchManager(this) }
     var selectedEntity: FileSystemEntry? = null
-    rivate set
+    private set
     private var searchView: SearchView? = null
     private var origSearchBackground: Drawable? = null
     private lateinit var viewModel: DiskUsageViewModel
